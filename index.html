@@ -715,29 +715,43 @@
       <span>Pago Rápido y Seguro</span>
     </div>
     <h2>Paga con ATH Móvil</h2>
-    <p>Escanea el código QR desde tu app de ATH Móvil o envía el pago directo a nuestro número.</p>
+    <p>Toca el botón para abrir ATH Móvil directo en tu celular o escanea el código QR.</p>
   </div>
 
-  <!-- Tarjeta vertical completa del Código QR -->
-  <div style="max-width: 260px; margin: 0 auto 18px; padding: 10px; background: #fff; border: 2px solid #d48c28; border-radius: 22px; box-shadow: 0 12px 28px rgba(67, 34, 15, 0.10);">
+  <!-- Código QR cuadrado clicable que abre directo ATH Móvil -->
+  <a
+    href="https://athmovil.blob.core.windows.net/athmovildeeplinking/Deep-Linking/deep.html?74ff061b98d7ab2708799bcd255ebef88b0145d8427f782f3b1f8b200e507fd3"
+    target="_blank"
+    rel="noopener noreferrer"
+    title="Toca para abrir ATH Móvil"
+    style="display: block; max-width: 240px; margin: 0 auto 18px; padding: 12px; background: #fff; border: 2.5px solid #d48c28; border-radius: 22px; box-shadow: 0 12px 28px rgba(67, 34, 15, 0.10); transition: transform 0.15s ease;">
     <img
       src="qr-ath.jpeg"
-      alt="Código QR ATH Móvil - Edwin Vazquez Rodriguez (939) 276-2086"
-      style="width: 100%; height: auto; border-radius: 14px; display: block;"
+      alt="Código QR ATH Móvil Huevos Borinquen"
+      style="width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; border-radius: 12px; display: block;"
     />
-  </div>
+  </a>
 
+  <!-- Botón directo que abre la app de ATH Móvil + botón de copiar número por si acaso -->
   <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+    <a
+      href="https://athmovil.blob.core.windows.net/athmovildeeplinking/Deep-Linking/deep.html?74ff061b98d7ab2708799bcd255ebef88b0145d8427f782f3b1f8b200e507fd3"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-primary"
+      style="background: #d9821b; box-shadow: 0 6px 18px rgba(217, 130, 27, 0.25);">
+      📲 Abrir ATH Móvil Directo
+    </a>
+
     <button type="button" class="btn-outline" onclick="copiarNumeroAth(this)">
-      📋 Copiar Número: (939) 276-2086
+      📋 Copiar: (939) 276-2086
     </button>
   </div>
 
   <p style="margin-top: 14px; font-size: 0.84rem; color: #6b5342;">
-    * Recuerda escribir tu <strong>nombre</strong> o <strong>número de referencia</strong> en la nota del pago.
+    * Incluye tu <strong>nombre</strong> o <strong>referencia</strong> en la nota del pago en ATH Móvil.
   </p>
 </section>
-
 
 
     
