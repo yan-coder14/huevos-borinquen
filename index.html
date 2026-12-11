@@ -652,7 +652,12 @@
         <h2>Reserva tu Pedido</h2>
         <p>Completa tus datos y confirma directo por WhatsApp con nuestra finca.</p>
       </div>
-
+      
+      <div id="stockBanner" style="margin: 12px 0 16px; padding: 11px 15px; border-radius: 12px; background: #efe5d3; border: 1px solid #dcc7a1; font-size: 0.92rem; font-weight: 700; color: #43220f; display: flex; align-items: center; gap: 8px;">
+  <span id="stockDot" style="width: 10px; height: 10px; border-radius: 50%; background: #d9821b; display: inline-block;"></span>
+  <span id="stockText">Consultando huevos disponibles hoy...</span>
+    </div>
+      
       <form id="orderForm" onsubmit="submitOrder(event)">
         <div class="form-grid">
           <div class="field">
@@ -741,137 +746,179 @@
   </footer>
 
   <script>
-    // =========================================================================
-    // PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT (terminada en /exec) CUANDO LA TENGAS:
-    const GOOGLE_SHEETS_WEBHOOK_URL = "";
-    // =========================================================================
+  // PEGA AQUÍ TU URL DE APPS SCRIPT TERMINADA EN /exec:
+  const GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyTuNdwqSQZdlEerNxEgxXlX6gbkepBtG2SKf7WX-3sfwzAld-XxLPh66_jkw7GhtUj/exec";
+  const WHATSAPP_NUMBER = "19392762086";
 
-    const WHATSAPP_NUMBER = "19392762086";
+  let huevosDisponibles = null;
 
-    function updateTotal() {
-      const select = document.getElementById("productType");
-      const price = Number(select.options[select.selectedIndex].dataset.price);
-      let qty = parseInt(document.getElementById("quantity").value, 10);
-      if (isNaN(qty) || qty < 1) {
-        qty = 1;
-        document.getElementById("quantity").value = 1;
-      }
-      document.getElementById("totalDisplay").textContent = `$${(price * qty).toFixed(2)}`;
+  // Cargar inventario al abrir la página
+  async function cargarInventario() {
+    const stockText = document.getElementById("stockText");
+    const stockDot = document.getElementById("stockDot");
+    const submitBtn = document.getElementById("submitBtn");
+
+    if (!GOOGLE_SHEETS_WEBHOOK_URL || !GOOGLE_SHEETS_WEBHOOK_URL.startsWith("http")) {
+      stockText.textContent = "Huevos frescos disponibles para reserva hoy";
+      stockDot.style.background = "#2e5a27";
+      return;
     }
 
-    function changeQty(delta) {
-      const input = document.getElementById("quantity");
-      let current = parseInt(input.value, 10) || 1;
-      input.value = Math.max(1, Math.min(50, current + delta));
-      updateTotal();
+    try {
+      const res = await fetch(GOOGLE_SHEETS_WEBHOOK_URL);
+      const data = await res.json();
+      huevosDisponibles = Number(data.disponibles);
+      actualizarBannerInventario();
+    } catch (err) {
+      stockText.textContent = "Reservas abiertas hoy · Confirmación inmediata";
+      stockDot.style.background = "#2e5a27";
     }
+  }
 
-    function selectPlan(planValue) {
-      const select = document.getElementById("productType");
-      select.value = planValue;
-      updateTotal();
-      document.getElementById("reservar").scrollIntoView({ behavior: "smooth" });
+  function actualizarBannerInventario() {
+    const stockText = document.getElementById("stockText");
+    const stockDot = document.getElementById("stockDot");
+    const submitBtn = document.getElementById("submitBtn");
+
+    if (huevosDisponibles === null) return;
+
+    if (huevosDisponibles >= 12) {
+      const cartones = Math.floor(huevosDisponibles / 30);
+      const docenas = Math.floor(huevosDisponibles / 12);
+      stockDot.style.background = "#2e5a27";
+      stockText.textContent = `Disponibles hoy: ${huevosDisponibles} huevos (${cartones} cartones de 30 o ${docenas} docenas)`;
+      if (submitBtn) submitBtn.disabled = false;
+    } else if (huevosDisponibles > 0) {
+      stockDot.style.background = "#d9821b";
+      stockText.textContent = `¡Quedan pocos! Solo ${huevosDisponibles} huevos disponibles hoy`;
+      if (submitBtn) submitBtn.disabled = false;
+    } else {
+      stockDot.style.background = "#b8292f";
+      stockText.textContent = "Agotados por hoy · Vuelve mañana para nuevas reservas";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Agotado por hoy";
+        submitBtn.style.opacity = "0.6";
+      }
     }
+  }
 
-    async function submitOrder(event) {
-      event.preventDefault();
+  function updateTotal() {
+    const select = document.getElementById("productType");
+    const price = Number(select.options[select.selectedIndex].dataset.price);
+    let qty = parseInt(document.getElementById("quantity").value, 10);
+    if (isNaN(qty) || qty < 1) {
+      qty = 1;
+      document.getElementById("quantity").value = 1;
+    }
+    document.getElementById("totalDisplay").textContent = `$${(price * qty).toFixed(2)}`;
+  }
 
-      const nombre = document.getElementById("customerName").value.trim();
-      const telefono = document.getElementById("customerPhone").value.trim();
-      const select = document.getElementById("productType");
-      const producto = select.options[select.selectedIndex].dataset.label;
-      const precioUnitario = Number(select.options[select.selectedIndex].dataset.price);
-      const cantidad = parseInt(document.getElementById("quantity").value, 10) || 1;
-      const nota = document.getElementById("pickupNote").value.trim();
-      const total = `$${(precioUnitario * cantidad).toFixed(2)}`;
-      const referencia = "HB-" + Math.floor(1000 + Math.random() * 9000);
+  function changeQty(delta) {
+    const input = document.getElementById("quantity");
+    let current = parseInt(input.value, 10) || 1;
+    input.value = Math.max(1, Math.min(50, current + delta));
+    updateTotal();
+  }
 
-      const submitBtn = document.getElementById("submitBtn");
-      const statusMsg = document.getElementById("statusMsg");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Procesando...";
+  function selectPlan(planValue) {
+    const select = document.getElementById("productType");
+    select.value = planValue;
+    updateTotal();
+    document.getElementById("reservar").scrollIntoView({ behavior: "smooth" });
+  }
 
-      if (GOOGLE_SHEETS_WEBHOOK_URL && GOOGLE_SHEETS_WEBHOOK_URL.startsWith("http")) {
-        try {
-          await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              referencia,
-              nombre,
-              telefono,
-              producto,
-              cantidad,
-              total
-            })
-          });
-        } catch (err) {
-          console.error("Error Google Sheets:", err);
-        }
-      }
+  async function submitOrder(event) {
+    event.preventDefault();
 
-      let mensaje = `Hola Huevos Borinquen, quiero hacer una reserva:\n\n`;
-      mensaje += `*Ref:* ${referencia}\n`;
-      mensaje += `*Nombre:* ${nombre}\n`;
-      mensaje += `*Teléfono:* ${telefono}\n`;
-      mensaje += `*Pedido:* ${cantidad}x ${producto}\n`;
-      mensaje += `*Total:* ${total}\n`;
-      if (nota) {
-        mensaje += `*Nota:* ${nota}\n`;
-      }
+    const nombre = document.getElementById("customerName").value.trim();
+    const telefono = document.getElementById("customerPhone").value.trim();
+    const select = document.getElementById("productType");
+    const tipo = select.value;
+    const producto = select.options[select.selectedIndex].dataset.label;
+    const precioUnitario = Number(select.options[select.selectedIndex].dataset.price);
+    const cantidad = parseInt(document.getElementById("quantity").value, 10) || 1;
+    const nota = document.getElementById("pickupNote").value.trim();
 
-      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+    const huevosPorUnidad = tipo === "carton30" ? 30 : 12;
+    const huevosPedidos = cantidad * huevosPorUnidad;
+    const total = `$${(precioUnitario * cantidad).toFixed(2)}`;
+    const referencia = "HB-" + Math.floor(1000 + Math.random() * 9000);
 
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    if (huevosDisponibles !== null && huevosPedidos > huevosDisponibles) {
       statusMsg.style.display = "block";
-      statusMsg.innerHTML = `Reserva <strong>${referencia}</strong> lista. Abriendo WhatsApp... <a href="${whatsappUrl}" target="_blank" style="color:#1e4619; font-weight:700; text-decoration:underline;">Toca aquí si no se abre solo</a>.`;
-
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Confirmar Reserva por WhatsApp";
-
-      window.open(whatsappUrl, "_blank");
+      statusMsg.style.background = "#fde8e8";
+      statusMsg.style.color = "#8a1c1c";
+      statusMsg.innerHTML = `Solo quedan <strong>${huevosDisponibles} huevos</strong> disponibles hoy. Baja un poco la cantidad para completar tu reserva.`;
+      return;
     }
 
-    function handleLogoUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Registrando reserva...";
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        const heroLogo = document.getElementById("heroLogo");
-        const navLogo = document.getElementById("navLogo");
-        const placeholder = document.getElementById("logoPlaceholder");
-        const downloadBtn = document.getElementById("downloadBtn");
+    if (GOOGLE_SHEETS_WEBHOOK_URL && GOOGLE_SHEETS_WEBHOOK_URL.startsWith("http")) {
+      try {
+        const response = await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            referencia,
+            nombre,
+            telefono,
+            producto,
+            cantidad,
+            huevos: huevosPedidos,
+            total
+          })
+        });
+        const resData = await response.json();
 
-        heroLogo.src = dataUrl;
-        heroLogo.style.display = "block";
-        navLogo.src = dataUrl;
-        navLogo.style.display = "block";
-        if (placeholder) placeholder.style.display = "none";
-        if (downloadBtn) downloadBtn.style.display = "inline-block";
-      };
-      reader.readAsDataURL(file);
+        if (resData.result === "out_of_stock") {
+          huevosDisponibles = Number(resData.disponibles);
+          actualizarBannerInventario();
+          statusMsg.style.display = "block";
+          statusMsg.style.background = "#fde8e8";
+          statusMsg.style.color = "#8a1c1c";
+          statusMsg.innerHTML = `Otro cliente acaba de reservar y ahora solo quedan <strong>${huevosDisponibles} huevos</strong>.`;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Confirmar Reserva por WhatsApp";
+          return;
+        }
+
+        if (typeof resData.disponibles === "number") {
+          huevosDisponibles = resData.disponibles;
+          actualizarBannerInventario();
+        }
+      } catch (err) {
+        console.error("Error guardando en Sheets:", err);
+      }
     }
 
-    function downloadFinalHTML() {
-      const clone = document.documentElement.cloneNode(true);
-      const editorBar = clone.querySelector("#editorBar");
-      if (editorBar) editorBar.remove();
-      const logoInput = clone.querySelector("#logoInput");
-      if (logoInput) logoInput.remove();
-
-      const htmlContent = "<!DOCTYPE html>\n" + clone.outerHTML;
-      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "index.html";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+    let mensaje = `Hola Huevos Borinquen, acabo de registrar una reserva:\n\n`;
+    mensaje += `*Ref:* ${referencia}\n`;
+    mensaje += `*Nombre:* ${nombre}\n`;
+    mensaje += `*Teléfono:* ${telefono}\n`;
+    mensaje += `*Pedido:* ${cantidad}x ${producto}\n`;
+    mensaje += `*Total:* ${total}\n`;
+    if (nota) {
+      mensaje += `*Nota:* ${nota}\n`;
     }
-  </script>
 
-</body></html>
+    const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
+
+    statusMsg.style.display = "block";
+    statusMsg.style.background = "#e4f2e1";
+    statusMsg.style.color = "#1e4619";
+    statusMsg.innerHTML = `✅ ¡Reserva <strong>${referencia}</strong> guardada en la granja! Abriendo WhatsApp... <a href="${whatsappUrl}" target="_blank" style="color:#1e4619; font-weight:700; text-decoration:underline;">Toca aquí si no abre solo</a>.`;
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Confirmar Reserva por WhatsApp";
+
+    window.open(whatsappUrl, "_blank");
+  }
+
+  document.addEventListener("DOMContentLoaded", cargarInventario);
+</script>
