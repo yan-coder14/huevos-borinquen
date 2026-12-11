@@ -578,6 +578,7 @@
       <nav class="nav-links">
         <a href="#precios">Precios</a>
         <a href="#reservar">Reservar</a>
+        <a href="#ath-movil">ATH Móvil</a>
         <a href="#ubicacion">Ubicación</a>
       </nav>
     </div>
@@ -705,6 +706,53 @@
       </form>
     </section>
 
+<!-- Sección ATH Móvil -->
+    <section id="ath-movil" class="card" style="text-align: center;">
+      <div class="section-head" style="margin-bottom: 16px;">
+        <h2>Pago Rápido con ATH Móvil</h2>
+        <p>Escanea el código QR o envía tu pago directo al número de la granja</p>
+      </div>
+
+      <div style="max-width: 340px; margin: 0 auto; background: var(--bg-cream); border: 2px solid var(--gold-ring); border-radius: 20px; padding: 20px; box-shadow: 0 10px 24px rgba(67, 34, 15, 0.08);">
+        <!-- Etiqueta estilo ATH Móvil -->
+        <div style="display: inline-block; background: #e65100; color: #fff; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.06em; padding: 5px 14px; border-radius: 999px; margin-bottom: 14px; text-transform: uppercase;">
+          ATH Móvil · Pago Local PR
+        </div>
+
+        <!-- Recuadro del Código QR -->
+        <div style="width: 215px; height: 215px; margin: 0 auto 14px; background: #fff; border: 2px solid #dcc7a1; border-radius: 16px; padding: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+          <!-- Si tienes tu QR oficial de la app ATH Móvil, pon el nombre del archivo en src="qr-ath-movil.jpg" -->
+          <img
+            id="athQrImg"
+            src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=43220f&bgcolor=ffffff&data=939-276-2086"
+            alt="Código QR ATH Móvil Huevos Borinquen"
+            style="width: 100%; height: 100%; object-fit: contain;"
+          />
+        </div>
+
+        <div style="font-size: 0.85rem; color: var(--brown-sub); font-weight: 600;">Número ATH Móvil</div>
+        <div style="font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 900; color: var(--brown-title); margin: 2px 0 12px;">
+          (939) 276-2086
+        </div>
+
+        <!-- Botón para copiar el número fácilmente desde el celular -->
+        <button type="button" onclick="copiarNumeroATH()" class="btn-outline" style="width: 100%; font-size: 0.92rem;">
+          Copiar número para ATH Móvil
+        </button>
+        <div id="athCopyMsg" style="display: none; margin-top: 8px; font-size: 0.84rem; font-weight: 700; color: var(--green-farm);">
+          Número 939-276-2086 copiado. ¡Pégalo en tu app ATH Móvil!
+        </div>
+      </div>
+
+      <p style="margin-top: 14px; font-size: 0.86rem; color: var(--brown-sub);">
+        <strong>Nota:</strong> Incluye tu nombre o número de referencia (ej. <em>HB-1234</em>) en el mensaje del pago.
+      </p>
+    </section>
+
+
+
+
+    
     <!-- Ubicación y Contacto -->
     <section id="ubicacion" class="card location-layout">
       <div>
@@ -921,4 +969,18 @@
   }
 
   document.addEventListener("DOMContentLoaded", cargarInventario);
+
+    
+  function copiarNumeroATH() {
+    navigator.clipboard.writeText("9392762086").then(() => {
+      const msg = document.getElementById("athCopyMsg");
+      if (msg) {
+        msg.style.display = "block";
+        setTimeout(() => { msg.style.display = "none"; }, 4000);
+      }
+    });
+  }
+
+
+    
 </script>
